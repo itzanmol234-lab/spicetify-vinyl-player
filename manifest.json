@@ -1,0 +1,14 @@
+{
+  "name": "Vinyl Player",
+  "description": "Apple Music / MD Vinyl-style full-screen turntable screen for Spotify with animated album sleeve, spinning LP record, responsive tonearm, dynamic ambient glow, and frosted glass controls.",
+  "preview": "preview.png",
+  "main": "vinylPlayer.js",
+  "readme": "README.md",
+  "authors": [
+    {
+      "name": "itzanmol234-lab",
+      "url": "https://github.com/itzanmol234-lab"
+    }
+  ],
+  "tags": ["vinyl", "player", "fullscreen", "ui", "turntable", "apple-music"]
+}
