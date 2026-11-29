@@ -32,4 +32,4 @@ An Apple Music / MD Vinyl-style full-screen turntable screen right inside Spotif
    spicetify config extensions vinylPlayer.js
    spicetify apply
    ```
-3. Click the **Vinyl** disc icon in Spotify's bottom-right playbar (next to Queue/Fullscreen) or press **`Ctrl + Shift + V`**!
+3. Click the **Vinyl** disc icon in Spotify's top bar (next to Marketplace) or press **`Ctrl + Shift + V`**!

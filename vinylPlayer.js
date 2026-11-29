@@ -747,26 +747,30 @@
       return;
     }
 
-    const PlaybarButton = Spicetify.Playbar?.Button;
     const TopbarButton = Spicetify.Topbar?.Button;
-    if (!PlaybarButton && !TopbarButton) {
+    const PlaybarButton = Spicetify.Playbar?.Button;
+    if (!TopbarButton && !PlaybarButton) {
       if (++initAttempts < 50) setTimeout(init, 300);
       return;
     }
 
-    if (PlaybarButton) {
-      toggleButton = new PlaybarButton(
+    if (TopbarButton) {
+      toggleButton = new TopbarButton(
         "Vinyl Player (Ctrl+Shift+V)",
         VINYL_ICON_SVG,
         toggleOverlay,
         false,
         false
       );
+      if (toggleButton?.element) {
+        toggleButton.element.style.color = "var(--spice-text, #fff)";
+      }
     } else {
-      toggleButton = new TopbarButton(
+      toggleButton = new PlaybarButton(
         "Vinyl Player (Ctrl+Shift+V)",
         VINYL_ICON_SVG,
         toggleOverlay,
+        false,
         false
       );
     }
