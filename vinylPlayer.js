@@ -6,7 +6,7 @@
   const OVERLAY_ID = "vp-vinyl-overlay";
   const STYLE_ID = "vp-vinyl-styles";
 
-  const VINYL_ICON_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-6c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/></svg>`;
+  const VINYL_ICON_SVG = `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.25a5.75 5.75 0 1 1 0 11.5 5.75 5.75 0 0 1 0-11.5zm0 2.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5zm0 1.9a1.35 1.35 0 1 1 0 2.7 1.35 1.35 0 0 1 0-2.7z"/></svg>`;
   const FALLBACK_ART =
     "data:image/svg+xml;utf8," +
     encodeURIComponent(
@@ -16,6 +16,7 @@
   let isOpen = false;
   let progressInterval = null;
   let lastArtUrl = "";
+  let toggleButton = null;
 
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
@@ -681,6 +682,7 @@
     injectStyles();
     createOverlay();
     isOpen = true;
+    if (toggleButton) toggleButton.active = true;
     const overlay = document.getElementById(OVERLAY_ID);
     overlay.classList.add("vp-visible");
     updateUI();
@@ -691,6 +693,7 @@
 
   function closeOverlay() {
     isOpen = false;
+    if (toggleButton) toggleButton.active = false;
     const overlay = document.getElementById(OVERLAY_ID);
     if (overlay) overlay.classList.remove("vp-visible");
     if (progressInterval) {
@@ -710,8 +713,8 @@
   function handleKeydown(e) {
     if (e.target?.matches?.("input, textarea") || e.target?.isContentEditable) return;
 
-    // Alt+V toggles Vinyl Player anywhere in Spotify
-    if (e.altKey && e.code === "KeyV") {
+    // Ctrl+Shift+V (or Cmd+Shift+V on macOS) toggles Vinyl Player anywhere in Spotify
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === "KeyV") {
       e.preventDefault();
       toggleOverlay();
       return;
@@ -744,13 +747,29 @@
       return;
     }
 
-    const Button = Spicetify.Topbar?.Button || Spicetify.Playbar?.Button;
-    if (!Button) {
+    const PlaybarButton = Spicetify.Playbar?.Button;
+    const TopbarButton = Spicetify.Topbar?.Button;
+    if (!PlaybarButton && !TopbarButton) {
       if (++initAttempts < 50) setTimeout(init, 300);
       return;
     }
 
-    new Button("Vinyl Player", VINYL_ICON_SVG, toggleOverlay, false);
+    if (PlaybarButton) {
+      toggleButton = new PlaybarButton(
+        "Vinyl Player (Ctrl+Shift+V)",
+        VINYL_ICON_SVG,
+        toggleOverlay,
+        false,
+        false
+      );
+    } else {
+      toggleButton = new TopbarButton(
+        "Vinyl Player (Ctrl+Shift+V)",
+        VINYL_ICON_SVG,
+        toggleOverlay,
+        false
+      );
+    }
 
     Spicetify.Player.addEventListener("songchange", updateUI);
     Spicetify.Player.addEventListener("onplaypause", updateUI);

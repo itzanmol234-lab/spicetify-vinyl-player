@@ -10,10 +10,11 @@ An Apple Music / MD Vinyl-style full-screen turntable screen right inside Spotif
 - **Dynamic Ambient Backdrop**: Blurred, saturated background glow synced to the current track's album art.
 - **Frosted Glass Control Pill**: Floating glass pill with track title, artist, live interpolated seek bar, and playback controls.
 - **Keyboard Shortcuts**:
+  - `Ctrl + Shift + V` (`Cmd + Shift + V` on macOS) — Open / Close Vinyl Player anywhere in Spotify
   - `Space` — Play / Pause
   - `Left Arrow` / `Right Arrow` — Previous / Next track
   - `Escape` — Close Vinyl Player overlay
-  - `F` or Double-click background — Toggle browser/app fullscreen
+  - `F` or Double-click background — Toggle fullscreen
 
 ## Installation
 
@@ -31,4 +32,4 @@ An Apple Music / MD Vinyl-style full-screen turntable screen right inside Spotif
    spicetify config extensions vinylPlayer.js
    spicetify apply
    ```
-3. Click the **Vinyl** disc icon in Spotify's top bar (or playbar) to launch!
+3. Click the **Vinyl** disc icon in Spotify's bottom-right playbar (next to Queue/Fullscreen) or press **`Ctrl + Shift + V`**!
