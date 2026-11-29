@@ -14,6 +14,7 @@
     );
 
   let isOpen = false;
+  let isQueueOpen = false;
   let progressInterval = null;
   let lastArtUrl = "";
   let toggleButton = null;
@@ -92,10 +93,132 @@
         transition: all 0.2s ease;
       }
 
-      .vp-icon-btn:hover {
-        background: rgba(255, 255, 255, 0.18);
+      .vp-icon-btn:hover,
+      .vp-icon-btn.vp-active {
+        background: rgba(255, 255, 255, 0.2);
         color: #fff;
         transform: scale(1.06);
+      }
+
+      /* Queue Slide-Out Panel */
+      .vp-queue-panel {
+        position: absolute;
+        top: 72px;
+        right: 24px;
+        bottom: 56px;
+        width: 320px;
+        max-width: calc(100vw - 48px);
+        z-index: 35;
+        background: rgba(20, 20, 26, 0.72);
+        backdrop-filter: blur(40px) saturate(170%);
+        -webkit-backdrop-filter: blur(40px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.6),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateX(28px);
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .vp-queue-panel.vp-queue-visible {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+      }
+
+      .vp-queue-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .vp-queue-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 0.2px;
+      }
+
+      .vp-queue-count {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      .vp-queue-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 10px 14px;
+      }
+
+      .vp-queue-list::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .vp-queue-list::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 4px;
+      }
+
+      .vp-queue-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.18s ease;
+      }
+
+      .vp-queue-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .vp-queue-art {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #18181b;
+      }
+
+      .vp-queue-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .vp-queue-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .vp-queue-artist {
+        font-size: 11.5px;
+        color: rgba(255, 255, 255, 0.6);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
+      }
+
+      .vp-queue-empty {
+        padding: 36px 16px;
+        text-align: center;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.5);
       }
 
       .vp-container {
@@ -479,6 +602,11 @@
       <div class="vp-ambient-overlay"></div>
 
       <div class="vp-top-actions">
+        <button class="vp-icon-btn" id="vpQueueBtn" title="Queue (Q)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h12v2H3v-2z"/>
+          </svg>
+        </button>
         <button class="vp-icon-btn" id="vpFsBtn" title="Toggle Fullscreen (F)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
             <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -489,6 +617,14 @@
             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
           </svg>
         </button>
+      </div>
+
+      <div class="vp-queue-panel" id="vpQueuePanel">
+        <div class="vp-queue-header">
+          <span class="vp-queue-title">Up Next</span>
+          <span class="vp-queue-count" id="vpQueueCount"></span>
+        </div>
+        <div class="vp-queue-list" id="vpQueueList"></div>
       </div>
 
       <div class="vp-container">
@@ -554,6 +690,7 @@
     document.body.appendChild(overlay);
 
     // Wire UI events
+    document.getElementById("vpQueueBtn").addEventListener("click", toggleQueue);
     document.getElementById("vpCloseBtn").addEventListener("click", closeOverlay);
     document.getElementById("vpFsBtn").addEventListener("click", toggleFullscreen);
     document.getElementById("vpJacketWrap").addEventListener("click", () => Spicetify.Player.togglePlay());
@@ -636,6 +773,82 @@
     }
 
     updateProgress();
+    if (isQueueOpen) renderQueue();
+  }
+
+  function renderQueue() {
+    const listEl = document.getElementById("vpQueueList");
+    const countEl = document.getElementById("vpQueueCount");
+    if (!listEl) return;
+
+    const rawQueue =
+      Spicetify.Queue?.nextTracks ||
+      Spicetify.Player.data?.nextItems ||
+      [];
+
+    const tracks = rawQueue
+      .map((entry) => entry?.contextTrack || entry)
+      .filter((t) => t && (t.metadata?.title || t.name))
+      .slice(0, 30);
+
+    if (countEl) {
+      countEl.textContent = tracks.length ? `${tracks.length} tracks` : "";
+    }
+
+    if (!tracks.length) {
+      listEl.innerHTML = `<div class="vp-queue-empty">Queue is empty</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    tracks.forEach((track) => {
+      const meta = track.metadata || {};
+      const title = meta.title || track.name || "Unknown Track";
+      const artist = meta.artist_name || track.artists?.map((a) => a.name).join(", ") || "";
+      const artUrl = resolveCoverUrl(meta);
+      const uri = track.uri;
+
+      const item = document.createElement("div");
+      item.className = "vp-queue-item";
+
+      const img = document.createElement("img");
+      img.className = "vp-queue-art";
+      img.src = artUrl;
+      img.alt = "";
+
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "vp-queue-meta";
+
+      const nameDiv = document.createElement("div");
+      nameDiv.className = "vp-queue-name";
+      nameDiv.textContent = title;
+
+      const artistDiv = document.createElement("div");
+      artistDiv.className = "vp-queue-artist";
+      artistDiv.textContent = artist;
+
+      metaDiv.appendChild(nameDiv);
+      metaDiv.appendChild(artistDiv);
+      item.appendChild(img);
+      item.appendChild(metaDiv);
+
+      if (uri) {
+        item.addEventListener("click", () => {
+          Spicetify.Player.playUri(uri);
+        });
+      }
+
+      listEl.appendChild(item);
+    });
+  }
+
+  function toggleQueue() {
+    isQueueOpen = !isQueueOpen;
+    const panel = document.getElementById("vpQueuePanel");
+    const btn = document.getElementById("vpQueueBtn");
+    if (panel) panel.classList.toggle("vp-queue-visible", isQueueOpen);
+    if (btn) btn.classList.toggle("vp-active", isQueueOpen);
+    if (isQueueOpen) renderQueue();
   }
 
   function updateProgress() {
@@ -667,6 +880,82 @@
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     Spicetify.Player.seek(ratio * duration);
     updateProgress();
+    if (isQueueOpen) renderQueue();
+  }
+
+  function renderQueue() {
+    const listEl = document.getElementById("vpQueueList");
+    const countEl = document.getElementById("vpQueueCount");
+    if (!listEl) return;
+
+    const rawQueue =
+      Spicetify.Queue?.nextTracks ||
+      Spicetify.Player.data?.nextItems ||
+      [];
+
+    const tracks = rawQueue
+      .map((entry) => entry?.contextTrack || entry)
+      .filter((t) => t && (t.metadata?.title || t.name))
+      .slice(0, 30);
+
+    if (countEl) {
+      countEl.textContent = tracks.length ? `${tracks.length} tracks` : "";
+    }
+
+    if (!tracks.length) {
+      listEl.innerHTML = `<div class="vp-queue-empty">Queue is empty</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    tracks.forEach((track) => {
+      const meta = track.metadata || {};
+      const title = meta.title || track.name || "Unknown Track";
+      const artist = meta.artist_name || track.artists?.map((a) => a.name).join(", ") || "";
+      const artUrl = resolveCoverUrl(meta);
+      const uri = track.uri;
+
+      const item = document.createElement("div");
+      item.className = "vp-queue-item";
+
+      const img = document.createElement("img");
+      img.className = "vp-queue-art";
+      img.src = artUrl;
+      img.alt = "";
+
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "vp-queue-meta";
+
+      const nameDiv = document.createElement("div");
+      nameDiv.className = "vp-queue-name";
+      nameDiv.textContent = title;
+
+      const artistDiv = document.createElement("div");
+      artistDiv.className = "vp-queue-artist";
+      artistDiv.textContent = artist;
+
+      metaDiv.appendChild(nameDiv);
+      metaDiv.appendChild(artistDiv);
+      item.appendChild(img);
+      item.appendChild(metaDiv);
+
+      if (uri) {
+        item.addEventListener("click", () => {
+          Spicetify.Player.playUri(uri);
+        });
+      }
+
+      listEl.appendChild(item);
+    });
+  }
+
+  function toggleQueue() {
+    isQueueOpen = !isQueueOpen;
+    const panel = document.getElementById("vpQueuePanel");
+    const btn = document.getElementById("vpQueueBtn");
+    if (panel) panel.classList.toggle("vp-queue-visible", isQueueOpen);
+    if (btn) btn.classList.toggle("vp-active", isQueueOpen);
+    if (isQueueOpen) renderQueue();
   }
 
   function toggleFullscreen() {
@@ -737,6 +1026,9 @@
     } else if (e.code === "KeyF") {
       e.preventDefault();
       toggleFullscreen();
+    } else if (e.code === "KeyQ") {
+      e.preventDefault();
+      toggleQueue();
     }
   }
 
